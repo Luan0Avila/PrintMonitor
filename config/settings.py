@@ -13,6 +13,7 @@ https://docs.djangoproject.com/en/6.1/ref/settings/
 from pathlib import Path
 
 import environ
+from django.core.exceptions import ImproperlyConfigured
 
 BASE_DIR = Path(__file__).resolve().parent.parent
 
@@ -142,6 +143,9 @@ MAILERS = {
 OCTOPRINT_URL = env("OCTOPRINT_URL")
 OCTOPRINT_API_KEY = env("OCTOPRINT_API_KEY")
 OCTOPRINT_TIMEOUT = env.int("OCTOPRINT_TIMEOUT", default=5)
+MONITORING_INTERVAL = env.int("MONITORING_INTERVAL", default=30)
+if MONITORING_INTERVAL < 1:
+    raise ImproperlyConfigured("MONITORING_INTERVAL deve ser maior que zero.")
 
 LOGGING = {
     "version": 1,
@@ -165,6 +169,11 @@ LOGGING = {
     },
     "loggers": {
         "printer": {
+            "handlers": ["console", "file"],
+            "level": "INFO",
+            "propagate": False,
+        },
+        "monitoring": {
             "handlers": ["console", "file"],
             "level": "INFO",
             "propagate": False,

@@ -157,6 +157,144 @@ def test_finish_existing_print_job_history():
 
 
 @pytest.mark.django_db
+def test_operational_state_without_full_progress_does_not_complete_job():
+    job_data = {
+        "file": "modelo.gcode",
+        "state": "Printing",
+        "progress": 44,
+        "print_time": 120,
+        "print_time_left": 180,
+    }
+    history = save_print_job_history(job_data)
+
+    updated = save_print_job_history(
+        {**job_data, "state": "Operational", "progress": 44}
+    )
+
+    assert updated.pk == history.pk
+    assert updated.state == "Operational"
+    assert updated.completed_at is None
+    assert updated.progress == Decimal("44.00")
+
+
+@pytest.mark.django_db
+def test_missing_active_job_records_observed_state_without_marking_completion():
+    history = save_print_job_history(
+        {"file": "modelo.gcode", "state": "Printing", "progress": 35}
+    )
+
+    updated = save_print_job_history({"file": None, "state": "Operational"})
+
+    assert updated.pk == history.pk
+    assert updated.state == "Operational"
+    assert updated.completed_at is None
+
+
+@pytest.mark.django_db
+def test_failed_job_keeps_octoprint_error_state_without_success_timestamp():
+    history = save_print_job_history(
+        {"file": "modelo.gcode", "state": "Printing", "progress": 35}
+    )
+
+    updated = save_print_job_history(
+        {"file": "modelo.gcode", "state": "Error", "progress": 35}
+    )
+
+    assert updated.pk == history.pk
+    assert updated.state == "Error"
+    assert updated.completed_at is None
+
+
+@pytest.mark.django_db
+def test_error_state_with_full_progress_is_not_marked_successful():
+    history = save_print_job_history(
+        {"file": "modelo.gcode", "state": "Printing", "progress": 95}
+    )
+
+    updated = save_print_job_history(
+        {"file": "modelo.gcode", "state": "Error", "progress": 100}
+    )
+
+    assert updated.pk == history.pk
+    assert updated.state == "Error"
+    assert updated.completed_at is None
+
+
+@pytest.mark.django_db
+def test_cancelled_job_is_not_assumed_successful_from_operational_state():
+    history = save_print_job_history(
+        {"file": "modelo.gcode", "state": "Printing", "progress": 35}
+    )
+
+    updated = save_print_job_history(
+        {"file": "modelo.gcode", "state": "Operational", "progress": 35}
+    )
+
+    assert updated.pk == history.pk
+    assert updated.completed_at is None
+
+
+@pytest.mark.django_db
+def test_new_file_starts_new_history_and_preserves_previous_job():
+    previous = save_print_job_history(
+        {"file": "anterior.gcode", "state": "Printing", "progress": 35}
+    )
+
+    current = save_print_job_history(
+        {"file": "novo.gcode", "state": "Printing", "progress": 2}
+    )
+
+    previous.refresh_from_db()
+    assert current.pk != previous.pk
+    assert current.file_name == "novo.gcode"
+    assert previous.file_name == "anterior.gcode"
+    assert PrintJobHistory.objects.count() == 2
+
+
+@pytest.mark.django_db
+def test_reprint_after_non_successful_end_creates_new_history():
+    first = save_print_job_history(
+        {"file": "modelo.gcode", "state": "Printing", "progress": 35}
+    )
+    save_print_job_history({"file": None, "state": "Operational"})
+
+    second = save_print_job_history(
+        {"file": "modelo.gcode", "state": "Printing", "progress": 0}
+    )
+
+    assert first.pk != second.pk
+    assert PrintJobHistory.objects.count() == 2
+
+
+@pytest.mark.django_db
+def test_repeated_filename_after_another_job_starts_new_history():
+    first = save_print_job_history(
+        {"file": "modelo.gcode", "state": "Printing", "progress": 20}
+    )
+    save_print_job_history({"file": "outro.gcode", "state": "Printing", "progress": 5})
+
+    repeated = save_print_job_history(
+        {"file": "modelo.gcode", "state": "Printing", "progress": 0}
+    )
+
+    assert first.pk != repeated.pk
+    assert PrintJobHistory.objects.count() == 3
+
+
+@pytest.mark.django_db
+def test_invalid_temperature_values_are_not_persisted():
+    result = save_temperature_history(
+        {
+            "tool": {"actual": None, "target": 210},
+            "bed": {"actual": 60, "target": 65},
+        }
+    )
+
+    assert result is None
+    assert TemperatureHistory.objects.count() == 0
+
+
+@pytest.mark.django_db
 def test_save_print_job_history_without_file():
     job_data = {
         "file": None,

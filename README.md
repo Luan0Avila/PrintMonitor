@@ -35,6 +35,55 @@ As funcionalidades serão implementadas gradualmente, conforme a evolução do p
 - API do OctoPrint
 - Docker
 
+## Coleta periódica
+
+Copie `.env.example` para `.env`, informe o endereço do OctoPrint e sua chave de API
+local, e ajuste `MONITORING_INTERVAL` (em segundos). O padrão é 30 segundos. Não
+versione o arquivo `.env`.
+
+Para executar o coletor em primeiro plano:
+
+```bash
+python manage.py run_monitoring_collector
+```
+
+Interrompa com `Ctrl+C`. A saída de logs vai para o console e para
+`logs/printmonitor.log`. Uma segunda instância do comando é recusada enquanto a
+primeira mantiver o lock em `logs/monitoring-collector.lock`. O comando existente
+`python manage.py collect_printer_data` continua disponível para uma coleta única.
+
+Em implantação Linux, mantenha o comando periódico sob `systemd` ou outro supervisor
+de processos para iniciar junto com o serviço e reiniciar após falhas. Exemplo de
+unidade `printmonitor-collector.service` (ajuste usuário e caminhos):
+
+```ini
+[Unit]
+Description=PrintMonitor periodic printer collector
+After=network-online.target
+
+[Service]
+Type=simple
+User=printmonitor
+WorkingDirectory=/path/to/PrintMonitor
+ExecStart=/path/to/PrintMonitor/.venv/bin/python manage.py run_monitoring_collector
+Restart=always
+RestartSec=5
+
+[Install]
+WantedBy=multi-user.target
+```
+
+Após instalar a unidade, use `systemctl enable --now printmonitor-collector` para
+iniciar e habilitar no boot; `systemctl stop printmonitor-collector` para interromper;
+`systemctl status printmonitor-collector` e `journalctl -u printmonitor-collector -f`
+para verificar estado e logs. Falhas de comunicação são registradas e o processo
+continua tentando nos ciclos seguintes.
+
+O histórico só recebe `completed_at` quando o trabalho atinge 100% de progresso. A
+API REST de consulta do OctoPrint não fornece eventos `PrintCancelled` e `PrintFailed`
+ao coletor atual; nesses casos o sistema mantém o estado observado e não classifica o
+trabalho como concluído sem evidência.
+
 ## Arquitetura inicial
 
 O projeto será dividido em aplicações Django, cada uma com responsabilidades específicas:
