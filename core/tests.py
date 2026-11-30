@@ -1,4 +1,5 @@
 import pytest
+from django.test import override_settings
 from django.urls import reverse
 
 
@@ -24,3 +25,43 @@ def test_home_page_provides_printer_and_api_context_without_monitoring_data(clie
         "temperature_history": "/api/monitoring/temperature/history/",
         "jobs": "/api/monitoring/jobs/",
     }
+
+
+@pytest.mark.django_db
+def test_home_page_renders_camera_when_stream_is_configured(client):
+    stream_url = "http://printer-tailnet:8080/webcam/?action=stream"
+    with override_settings(OCTOPRINT_CAMERA_STREAM_URL=stream_url):
+        response = client.get(reverse("core:home"))
+
+    assert response.status_code == 200
+    assert response.context["camera_stream_url"] == stream_url
+    assert b"C\xc3\xa2mera da impressora" in response.content
+    assert b"Transmiss\xc3\xa3o indispon\xc3\xadvel" in response.content
+    assert stream_url.encode() in response.content
+    assert b"test-api-key" not in response.content
+
+
+@pytest.mark.django_db
+def test_home_page_explains_missing_camera_configuration(client):
+    with override_settings(OCTOPRINT_CAMERA_STREAM_URL=""):
+        response = client.get(reverse("core:home"))
+
+    assert response.status_code == 200
+    assert response.context["camera_stream_url"] == ""
+    assert b"Transmiss\xc3\xa3o n\xc3\xa3o configurada" in response.content
+    assert b"id=\"camera-image\"" not in response.content
+    assert b"id=\"camera-refresh\" type=\"button\" disabled" in response.content
+
+
+@pytest.mark.django_db
+@pytest.mark.parametrize(
+    "stream_url",
+    ["javascript:alert(1)", "https://user:password@camera.example/stream"],
+)
+def test_home_page_rejects_unsafe_camera_urls(client, stream_url):
+    with override_settings(OCTOPRINT_CAMERA_STREAM_URL=stream_url):
+        response = client.get(reverse("core:home"))
+
+    assert response.status_code == 200
+    assert response.context["camera_stream_url"] == ""
+    assert b"Transmiss\xc3\xa3o n\xc3\xa3o configurada" in response.content

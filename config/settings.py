@@ -143,6 +143,9 @@ MAILERS = {
 OCTOPRINT_URL = env("OCTOPRINT_URL")
 OCTOPRINT_API_KEY = env("OCTOPRINT_API_KEY")
 OCTOPRINT_TIMEOUT = env.int("OCTOPRINT_TIMEOUT", default=5)
+# URL do stream da webcam configurada no OctoPrint (por exemplo, MJPEG).
+# Mantida separada da API para não expor credenciais no navegador.
+OCTOPRINT_CAMERA_STREAM_URL = env("OCTOPRINT_CAMERA_STREAM_URL", default="").strip()
 MONITORING_INTERVAL = env.int("MONITORING_INTERVAL", default=30)
 if MONITORING_INTERVAL < 1:
     raise ImproperlyConfigured("MONITORING_INTERVAL deve ser maior que zero.")

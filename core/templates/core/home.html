@@ -16,6 +16,7 @@
     data-temperature-history-url="{{ api_urls.temperature_history }}"
     data-jobs-url="{{ api_urls.jobs }}"
     data-poll-interval="{{ poll_interval }}"
+    data-camera-configured="{% if camera_stream_url %}true{% else %}false{% endif %}"
 >
     <main class="dashboard">
         <header class="topbar">
@@ -78,6 +79,26 @@
                     <span class="empty-icon" aria-hidden="true">⌁</span>
                     <strong>Nenhuma impressão ativa</strong>
                     <span>Os trabalhos recentes aparecem no histórico abaixo.</span>
+                </div>
+            </article>
+        </section>
+
+        <section class="camera-section" aria-labelledby="camera-title">
+            <article class="panel camera-panel">
+                <div class="panel-heading camera-heading">
+                    <div><p class="eyebrow">ACOMPANHAMENTO VISUAL</p><h2 id="camera-title">Câmera da impressora</h2></div>
+                    <div class="camera-controls">
+                        <span class="camera-state is-unavailable" id="camera-state" role="status"><i aria-hidden="true"></i><span id="camera-state-label">Transmissão indisponível</span></span>
+                        <button class="camera-refresh" id="camera-refresh" type="button" {% if not camera_stream_url %}disabled{% endif %}>Atualizar transmissão</button>
+                    </div>
+                </div>
+                <div class="camera-frame" id="camera-frame" data-stream-url="{{ camera_stream_url }}">
+                    {% if camera_stream_url %}
+                    <img id="camera-image" src="{{ camera_stream_url }}" alt="Transmissão ao vivo da câmera da impressora" referrerpolicy="no-referrer">
+                    <div class="camera-placeholder" id="camera-placeholder" role="status">Conectando à câmera…</div>
+                    {% else %}
+                    <div class="camera-placeholder" id="camera-placeholder" role="status">Transmissão não configurada. Defina OCTOPRINT_CAMERA_STREAM_URL no ambiente do PrintMonitor.</div>
+                    {% endif %}
                 </div>
             </article>
         </section>

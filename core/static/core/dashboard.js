@@ -17,6 +17,39 @@
     let nozzleChart;
     let bedChart;
 
+    const cameraImage = $("camera-image");
+    const cameraPlaceholder = $("camera-placeholder");
+    const cameraState = $("camera-state");
+    const cameraStateLabel = $("camera-state-label");
+    const cameraRefresh = $("camera-refresh");
+    const cameraFrame = $("camera-frame");
+
+    if (cameraImage) {
+        cameraImage.addEventListener("load", () => {
+            cameraPlaceholder.hidden = true;
+            cameraState.classList.remove("is-unavailable");
+            cameraState.classList.add("is-live");
+            cameraStateLabel.textContent = "Transmissão ativa";
+        });
+        cameraImage.addEventListener("error", () => {
+            cameraPlaceholder.hidden = false;
+            cameraPlaceholder.textContent = "Não foi possível acessar a transmissão. Verifique a câmera e tente atualizar.";
+            cameraState.classList.remove("is-live");
+            cameraState.classList.add("is-unavailable");
+            cameraStateLabel.textContent = "Transmissão indisponível";
+        });
+        cameraRefresh.addEventListener("click", () => {
+            cameraPlaceholder.hidden = false;
+            cameraPlaceholder.textContent = "Reconectando à câmera…";
+            cameraState.classList.remove("is-live");
+            cameraState.classList.add("is-unavailable");
+            cameraStateLabel.textContent = "Conectando…";
+            const stream = new URL(cameraFrame.dataset.streamUrl, window.location.href);
+            stream.searchParams.set("_refresh", String(Date.now()));
+            cameraImage.src = stream.toString();
+        });
+    }
+
     $("poll-label").textContent = String(Math.round(pollInterval / 1000));
 
     async function getJson(url) {
