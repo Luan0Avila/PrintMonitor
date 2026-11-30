@@ -1,10 +1,37 @@
 from rest_framework import serializers
 
 from monitoring.models import (
+    Notification,
     PrinterStateHistory,
     PrintJobHistory,
     TemperatureHistory,
 )
+
+
+class NotificationSerializer(serializers.ModelSerializer):
+    is_read = serializers.SerializerMethodField()
+    is_resolved = serializers.SerializerMethodField()
+
+    class Meta:
+        model = Notification
+        fields = (
+            "id",
+            "title",
+            "description",
+            "event_type",
+            "severity",
+            "created_at",
+            "read_at",
+            "resolved_at",
+            "is_read",
+            "is_resolved",
+        )
+
+    def get_is_read(self, obj):
+        return obj.read_at is not None
+
+    def get_is_resolved(self, obj):
+        return obj.resolved_at is not None
 
 
 class TemperatureHistorySerializer(serializers.ModelSerializer):

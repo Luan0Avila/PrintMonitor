@@ -2,21 +2,31 @@ from datetime import datetime, time
 
 from django.utils import timezone
 from django.utils.dateparse import parse_date
-from rest_framework import generics
+from django.utils.decorators import method_decorator
+from django.views.decorators.csrf import csrf_protect
+from rest_framework import generics, status
 from rest_framework.exceptions import ValidationError
+from rest_framework.permissions import AllowAny
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
 from monitoring.models import (
+    Notification,
     PrinterStateHistory,
     PrintJobHistory,
     TemperatureHistory,
 )
 from monitoring.pagination import MonitoringPagination
 from monitoring.serializers import (
+    NotificationSerializer,
     PrinterStateHistorySerializer,
     PrintJobHistorySerializer,
     TemperatureHistorySerializer,
+)
+from monitoring.services.events import (
+    mark_all_notifications_read,
+    mark_notification_read,
+    record_camera_availability,
 )
 
 
@@ -101,3 +111,50 @@ class PrintJobDetailView(generics.RetrieveAPIView):
     queryset = PrintJobHistory.objects.all()
     serializer_class = PrintJobHistorySerializer
     lookup_url_kwarg = "id"
+
+
+class NotificationListView(generics.ListAPIView):
+    queryset = Notification.objects.all()
+    serializer_class = NotificationSerializer
+    pagination_class = MonitoringPagination
+
+
+class NotificationDetailView(generics.RetrieveAPIView):
+    queryset = Notification.objects.all()
+    serializer_class = NotificationSerializer
+
+
+class UnreadNotificationCountView(APIView):
+    def get(self, request):
+        return Response(
+            {"count": Notification.objects.filter(read_at__isnull=True).count()}
+        )
+
+
+@method_decorator(csrf_protect, name="dispatch")
+class MarkNotificationReadView(APIView):
+    def post(self, request, pk):
+        try:
+            notification = Notification.objects.get(pk=pk)
+        except Notification.DoesNotExist:
+            return Response(status=status.HTTP_404_NOT_FOUND)
+        mark_notification_read(notification)
+        return Response(NotificationSerializer(notification).data)
+
+
+@method_decorator(csrf_protect, name="dispatch")
+class MarkAllNotificationsReadView(APIView):
+    def post(self, request):
+        return Response({"updated": mark_all_notifications_read()})
+
+
+@method_decorator(csrf_protect, name="dispatch")
+class CameraAvailabilityView(APIView):
+    permission_classes = (AllowAny,)
+
+    def post(self, request):
+        available = request.data.get("available")
+        if not isinstance(available, bool):
+            raise ValidationError({"available": "Informe um valor booleano."})
+        record_camera_availability(available)
+        return Response(status=status.HTTP_204_NO_CONTENT)

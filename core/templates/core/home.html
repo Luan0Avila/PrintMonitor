@@ -17,6 +17,11 @@
     data-jobs-url="{{ api_urls.jobs }}"
     data-poll-interval="{{ poll_interval }}"
     data-camera-configured="{% if camera_stream_url %}true{% else %}false{% endif %}"
+    data-notifications-url="{{ notification_urls.list }}"
+    data-notification-count-url="{{ notification_urls.unread_count }}"
+    data-notification-read-all-url="{{ notification_urls.read_all }}"
+    data-notification-read-prefix="{{ notification_urls.read_prefix }}"
+    data-camera-event-url="{{ notification_urls.camera }}"
 >
     <main class="dashboard">
         <header class="topbar">
@@ -46,6 +51,14 @@
         <div class="api-alert" id="api-alert" role="alert" hidden>
             Não foi possível atualizar os dados. Exibindo as últimas informações recebidas.
         </div>
+
+        <section class="panel notifications-panel" aria-labelledby="notifications-title">
+            <div class="panel-heading notifications-heading">
+                <div><p class="eyebrow">EVENTOS DA IMPRESSORA</p><h2 id="notifications-title">Notificações <span class="unread-count" id="notification-count" aria-label="Não lidas">0</span></h2></div>
+                <button class="mark-all-read" id="mark-all-read" type="button" disabled>Marcar todas como lidas</button>
+            </div>
+            <div class="notification-list" id="notification-list" aria-live="polite"><p class="notification-empty">Nenhuma notificação registrada.</p></div>
+        </section>
 
         <section class="overview-grid" aria-label="Estado e impressão atual">
             <article class="panel status-panel">
@@ -100,6 +113,7 @@
                     <div class="camera-placeholder" id="camera-placeholder" role="status">Transmissão não configurada. Defina OCTOPRINT_CAMERA_STREAM_URL no ambiente do PrintMonitor.</div>
                     {% endif %}
                 </div>
+                <form class="csrf-token" aria-hidden="true">{% csrf_token %}</form>
             </article>
         </section>
 

@@ -5,6 +5,11 @@
         temperature: body.dataset.temperatureUrl,
         temperatureHistory: `${body.dataset.temperatureHistoryUrl}?page_size=100`,
         jobs: `${body.dataset.jobsUrl}?page_size=10`,
+        notifications: body.dataset.notificationsUrl,
+        notificationCount: body.dataset.notificationCountUrl,
+        notificationReadAll: body.dataset.notificationReadAllUrl,
+        notificationReadPrefix: body.dataset.notificationReadPrefix,
+        cameraEvent: body.dataset.cameraEventUrl,
     };
     const pollInterval = Number(body.dataset.pollInterval) || 15000;
     const $ = (id) => document.getElementById(id);
@@ -16,6 +21,7 @@
     let totalJobs = 0;
     let nozzleChart;
     let bedChart;
+    let cameraAvailability = null;
 
     const cameraImage = $("camera-image");
     const cameraPlaceholder = $("camera-placeholder");
@@ -30,6 +36,7 @@
             cameraState.classList.remove("is-unavailable");
             cameraState.classList.add("is-live");
             cameraStateLabel.textContent = "Transmissão ativa";
+            reportCameraAvailability(true);
         });
         cameraImage.addEventListener("error", () => {
             cameraPlaceholder.hidden = false;
@@ -37,6 +44,7 @@
             cameraState.classList.remove("is-live");
             cameraState.classList.add("is-unavailable");
             cameraStateLabel.textContent = "Transmissão indisponível";
+            reportCameraAvailability(false);
         });
         cameraRefresh.addEventListener("click", () => {
             cameraPlaceholder.hidden = false;
@@ -48,6 +56,31 @@
             stream.searchParams.set("_refresh", String(Date.now()));
             cameraImage.src = stream.toString();
         });
+    }
+
+    function reportCameraAvailability(available) {
+        if (cameraAvailability === available) return;
+        cameraAvailability = available;
+        const csrfToken = document.querySelector("[name=csrfmiddlewaretoken]")?.value;
+        fetch(api.cameraEvent, {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json",
+                "X-CSRFToken": csrfToken || "",
+            },
+            credentials: "same-origin",
+            body: JSON.stringify({ available }),
+        })
+            .then((response) => {
+                if (!response.ok) {
+                    cameraAvailability = null;
+                    console.warn("Falha ao registrar o estado da câmera:", response.status);
+                }
+            })
+            .catch((error) => {
+                cameraAvailability = null;
+                console.warn("Falha ao registrar o estado da câmera:", error);
+            });
     }
 
     $("poll-label").textContent = String(Math.round(pollInterval / 1000));
@@ -239,6 +272,57 @@
         updateActiveJob(payload);
     }
 
+    function updateNotifications(payload, unreadCount) {
+        const list = $("notification-list");
+        list.replaceChildren();
+        const records = payload?.results || [];
+        if (!records.length) {
+            const empty = document.createElement("p");
+            empty.className = "notification-empty";
+            empty.textContent = "Nenhuma notificação registrada.";
+            list.append(empty);
+        }
+        records.forEach((item) => {
+            const entry = document.createElement("article");
+            entry.className = `notification-item severity-${item.severity}${item.is_read ? " is-read" : ""}`;
+            const content = document.createElement("div");
+            content.className = "notification-content";
+            const title = document.createElement("h3");
+            title.textContent = item.title;
+            const description = document.createElement("p");
+            description.textContent = item.description;
+            const meta = document.createElement("span");
+            meta.className = "notification-meta";
+            meta.textContent = `${formatDate(item.created_at)}${item.is_resolved ? " · Resolvido" : ""}`;
+            content.append(title, description, meta);
+            entry.append(content);
+            if (!item.is_read) {
+                const button = document.createElement("button");
+                button.className = "mark-read";
+                button.type = "button";
+                button.dataset.notificationId = String(item.id);
+                button.textContent = "Marcar como lida";
+                entry.append(button);
+            }
+            list.append(entry);
+        });
+        const count = Number(unreadCount?.count) || 0;
+        $("notification-count").textContent = String(count);
+        $("notification-count").setAttribute("aria-label", `${count} não lidas`);
+        $("mark-all-read").disabled = count === 0;
+    }
+
+    async function refreshNotifications() {
+        try {
+            const [notifications, unreadCount] = await Promise.all([
+                getJson(api.notifications), getJson(api.notificationCount),
+            ]);
+            updateNotifications(notifications, unreadCount);
+        } catch (error) {
+            console.warn("Falha ao atualizar notificações:", error);
+        }
+    }
+
     async function refresh() {
         if (refreshing) return;
         refreshing = true;
@@ -250,6 +334,7 @@
             updateTemperature(temperature);
             updateTemperatureCharts(temperatureHistory);
             updateJobs(jobs);
+            await refreshNotifications();
             alertBox.hidden = true;
             refreshState.textContent = `Atualizado às ${new Intl.DateTimeFormat("pt-BR", { hour: "2-digit", minute: "2-digit", second: "2-digit" }).format(new Date())}`;
         } catch (error) {
@@ -276,6 +361,42 @@
         } catch (error) {
             console.error("Falha ao carregar mais trabalhos:", error);
             alertBox.hidden = false;
+            button.disabled = false;
+        }
+    });
+
+    $("notification-list").addEventListener("click", async (event) => {
+        const button = event.target.closest(".mark-read");
+        if (!button) return;
+        button.disabled = true;
+        try {
+            await fetch(`${api.notificationReadPrefix}${button.dataset.notificationId}/read/`, {
+                method: "POST",
+                credentials: "same-origin",
+                headers: { "X-CSRFToken": document.querySelector("[name=csrfmiddlewaretoken]")?.value || "" },
+            }).then((response) => {
+                if (!response.ok) throw new Error(`API respondeu ${response.status}`);
+            });
+            await refreshNotifications();
+        } catch (error) {
+            console.warn("Falha ao marcar notificação como lida:", error);
+            button.disabled = false;
+        }
+    });
+
+    $("mark-all-read").addEventListener("click", async (event) => {
+        const button = event.currentTarget;
+        button.disabled = true;
+        try {
+            const response = await fetch(api.notificationReadAll, {
+                method: "POST",
+                credentials: "same-origin",
+                headers: { "X-CSRFToken": document.querySelector("[name=csrfmiddlewaretoken]")?.value || "" },
+            });
+            if (!response.ok) throw new Error(`API respondeu ${response.status}`);
+            await refreshNotifications();
+        } catch (error) {
+            console.warn("Falha ao marcar notificações como lidas:", error);
             button.disabled = false;
         }
     });

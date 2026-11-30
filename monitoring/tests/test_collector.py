@@ -99,6 +99,7 @@ def test_collect_printer_data_disconnected():
     job_mock.assert_not_called()
 
 
+@pytest.mark.django_db
 def test_collect_printer_data_without_job(connected_dashboard_data):
     connected_dashboard_data["job"] = None
 
@@ -123,6 +124,7 @@ def test_collect_printer_data_without_job(connected_dashboard_data):
     job_mock.assert_not_called()
 
 
+@pytest.mark.django_db
 def test_collect_printer_data_propagates_timeout():
     with patch("monitoring.services.collector.OctoPrintClient") as client_mock:
         client_mock.return_value.get_dashboard_data.side_effect = OctoPrintTimeoutError(

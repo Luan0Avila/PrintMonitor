@@ -11,6 +11,9 @@ def test_home_page_renders_dashboard_template(client):
     assert "core/home.html" in [template.name for template in response.templates]
     assert b"PrintMonitor" in response.content
     assert b"Nenhuma impress\xc3\xa3o ativa" in response.content
+    assert b'id="notification-list"' in response.content
+    assert b'id="notification-count"' in response.content
+    assert b"Marcar todas como lidas" in response.content
 
 
 @pytest.mark.django_db
@@ -49,14 +52,18 @@ def test_home_page_explains_missing_camera_configuration(client):
     assert response.status_code == 200
     assert response.context["camera_stream_url"] == ""
     assert b"Transmiss\xc3\xa3o n\xc3\xa3o configurada" in response.content
-    assert b"id=\"camera-image\"" not in response.content
-    assert b"id=\"camera-refresh\" type=\"button\" disabled" in response.content
+    assert b'id="camera-image"' not in response.content
+    assert b'id="camera-refresh" type="button" disabled' in response.content
 
 
 @pytest.mark.django_db
 @pytest.mark.parametrize(
     "stream_url",
-    ["javascript:alert(1)", "https://user:password@camera.example/stream"],
+    [
+        "javascript:alert(1)",
+        "https://user:password@camera.example/stream",
+        "https://camera.example/stream?apikey=secret",
+    ],
 )
 def test_home_page_rejects_unsafe_camera_urls(client, stream_url):
     with override_settings(OCTOPRINT_CAMERA_STREAM_URL=stream_url):

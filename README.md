@@ -49,6 +49,22 @@ da câmera pela mesma rede ou pelo Tailscale. Se a variável estiver vazia ou in
 o painel mostra a câmera como não configurada. O indicador ativo confirma que o
 navegador recebeu uma imagem; não substitui um teste visual da webcam real.
 
+## Notificações
+
+O coletor cria notificações para mudanças observadas de conexão e impressão. A API
+fica em `/api/monitoring/notifications/`, com paginação, detalhe, contagem de não
+lidas e ações para marcar uma ou todas como lidas. O dashboard atualiza a lista a
+cada ciclo normal de monitoramento. Cancelamento e falha de impressão só são
+registrados quando aparecem explicitamente no estado atual retornado pelo OctoPrint.
+
+O envio de e-mails é opcional. Configure `NOTIFICATION_EMAIL_ENABLED=true`, os
+destinatários em `NOTIFICATION_EMAIL_RECIPIENTS` separados por vírgula, as variáveis
+SMTP `EMAIL_HOST`, `EMAIL_PORT`, `EMAIL_HOST_USER` e `EMAIL_HOST_PASSWORD`, além de
+TLS e remetente quando necessário. A coleta apenas coloca envios na fila local; rode
+`python manage.py send_notification_emails` em um processo agendado separado para
+enviar pendências. Falhas ficam registradas sem interromper o coletor; use
+`--retry-failed` para tentar novamente envios marcados como falhos.
+
 Para executar o coletor em primeiro plano:
 
 ```bash

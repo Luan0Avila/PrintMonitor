@@ -96,6 +96,32 @@ def save_print_job_history(job_data):
             started_at=timezone.now(),
         )
 
+    terminal_states = {"Completed", "Cancelled", "Canceled", "Failed", "Error"}
+    if (
+        current_job is None
+        and file_name
+        and (state in terminal_states or (progress is not None and progress >= 100))
+    ):
+        previous = PrintJobHistory.objects.filter(file_name=file_name).first()
+        if previous and (
+            previous.state == state
+            or (progress is not None and previous.progress >= 100)
+        ):
+            return previous
+        return PrintJobHistory.objects.create(
+            file_name=file_name,
+            state=state,
+            progress=progress or 0,
+            print_time=job_data.get("print_time"),
+            print_time_left=job_data.get("print_time_left"),
+            completed_at=(
+                timezone.now()
+                if state == "Completed"
+                or (state == "Operational" and progress is not None and progress >= 100)
+                else None
+            ),
+        )
+
     if current_job is None:
         return None
 
@@ -109,7 +135,9 @@ def save_print_job_history(job_data):
 
     # OctoPrint's current-job API exposes progress, not reliable terminal
     # outcomes for cancellation or disconnection. Only 100% confirms success.
-    if state == "Operational" and progress is not None and progress >= 100:
+    if state == "Completed" or (
+        state == "Operational" and progress is not None and progress >= 100
+    ):
         current_job.completed_at = timezone.now()
 
     current_job.save()

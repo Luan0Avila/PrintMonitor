@@ -143,7 +143,9 @@ def test_history_lists_are_recent_first_paginated_and_filterable(
     assert jobs_response.data["results"][0]["id"] == jobs[-1].pk
 
     filtered = api_client.get(
-        "/api/monitoring/temperature/history/?start_date=2026-11-21&end_date=2026-11-22"
+        "/api/monitoring/temperature/history/"
+        f"?start_date={(timezone.localdate() - timedelta(days=2)).isoformat()}"
+        f"&end_date={(timezone.localdate() - timedelta(days=1)).isoformat()}"
     )
     assert filtered.status_code == 200
     assert filtered.data["count"] == 2

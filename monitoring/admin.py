@@ -1,10 +1,27 @@
 from django.contrib import admin
 
 from monitoring.models import (
+    Notification,
     PrinterStateHistory,
     PrintJobHistory,
     TemperatureHistory,
 )
+
+
+@admin.register(Notification)
+class NotificationAdmin(admin.ModelAdmin):
+    list_display = (
+        "title",
+        "event_type",
+        "severity",
+        "created_at",
+        "read_at",
+        "resolved_at",
+        "email_status",
+    )
+    list_filter = ("event_type", "severity", "read_at", "resolved_at", "email_status")
+    search_fields = ("title", "description")
+    ordering = ("-created_at",)
 
 
 @admin.register(TemperatureHistory)
