@@ -43,11 +43,12 @@ versione o arquivo `.env`.
 
 Para exibir a webcam no dashboard, configure `OCTOPRINT_CAMERA_STREAM_URL` com a
 URL de stream definida na instalação do OctoPrint. O PrintMonitor exibe esse stream
-diretamente no navegador, sem encaminhar a chave da API e sem criar um proxy. Use
-uma URL HTTP(S) sem usuário ou senha; o navegador do cliente precisa alcançar o host
-da câmera pela mesma rede ou pelo Tailscale. Se a variável estiver vazia ou inválida,
-o painel mostra a câmera como não configurada. O indicador ativo confirma que o
-navegador recebeu uma imagem; não substitui um teste visual da webcam real.
+por um endpoint same-origin de streaming. O backend só aceita uma URL HTTP(S) sem
+credenciais no mesmo host do OctoPrint e repassa os dados em blocos; isso permite
+acesso pelo Tailscale sem exigir que o navegador resolva o hostname interno da
+câmera. Se a variável estiver vazia ou inválida, o painel mostra a câmera como não
+configurada. O indicador ativo confirma que o navegador recebeu uma imagem; não
+substitui um teste visual da webcam real.
 
 ## Notificações
 

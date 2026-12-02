@@ -6,4 +6,5 @@ app_name = "core"
 
 urlpatterns = [
     path("", views.home, name="home"),
+    path("camera/stream/", views.camera_stream, name="camera-stream"),
 ]
