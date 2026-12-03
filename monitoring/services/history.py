@@ -7,7 +7,8 @@ from monitoring.models import PrinterStateHistory, PrintJobHistory, TemperatureH
 
 
 def save_temperature_history(temperature_data):
-    tool = temperature_data.get("tool") or {}
+    # OctoPrint's printer API names the first extruder "tool0".
+    tool = temperature_data.get("tool") or temperature_data.get("tool0") or {}
     bed = temperature_data.get("bed") or {}
 
     if not all(key in tool for key in ("actual", "target")):
