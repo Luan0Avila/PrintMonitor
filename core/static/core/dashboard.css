@@ -73,7 +73,7 @@ h2 { margin: 5px 0 0; font-size: 17px; letter-spacing: -.4px; }
 .camera-refresh { border: 1px solid var(--border); border-radius: 8px; padding: 7px 10px; color: var(--green); background: #20271d; cursor: pointer; font-size: 10px; }
 .camera-refresh:disabled { color: var(--muted); cursor: default; }
 .camera-frame { position: relative; display: grid; place-items: center; width: 100%; aspect-ratio: 16 / 9; overflow: hidden; border: 1px solid var(--border); border-radius: 10px; background: #0b0e0b; }
-.camera-frame img { display: block; width: 100%; height: 100%; object-fit: contain; }
+.camera-frame img { display: block; width: 100%; height: 100%; object-fit: contain; transform: scaleY(-1); }
 .camera-placeholder { position: absolute; inset: 0; display: grid; place-items: center; padding: 22px; color: var(--muted); text-align: center; font-size: 12px; }
 .panel { min-width: 0; border: 1px solid var(--border); background: linear-gradient(145deg, #1b201b, #161a16); border-radius: 14px; }
 .status-panel, .job-panel { padding: 21px 22px; min-height: 223px; }
