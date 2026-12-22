@@ -40,11 +40,12 @@ INSTALLED_APPS = [
     "django.contrib.contenttypes",
     "django.contrib.sessions",
     "django.contrib.messages",
+    # Keep core before staticfiles so its runserver command can wrap Django's.
+    "core",
     "django.contrib.staticfiles",
     # Bibliotecas externas
     "rest_framework",
     # Aplicações do projeto
-    "core",
     "printer",
     "monitoring",
 ]

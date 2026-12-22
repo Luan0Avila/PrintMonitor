@@ -66,7 +66,12 @@ TLS e remetente quando necessário. A coleta apenas coloca envios na fila local;
 enviar pendências. Falhas ficam registradas sem interromper o coletor; use
 `--retry-failed` para tentar novamente envios marcados como falhos.
 
-Para executar o coletor em primeiro plano:
+Ao iniciar o servidor de desenvolvimento com `python manage.py runserver`, o
+PrintMonitor inicia o coletor periódico como processo filho e o encerra quando o
+servidor para. Assim, as temperaturas, o estado da impressora e o trabalho atual
+continuam sendo atualizados durante a sessão do site.
+
+Para executar o coletor em primeiro plano sem o servidor web:
 
 ```bash
 python manage.py run_monitoring_collector
