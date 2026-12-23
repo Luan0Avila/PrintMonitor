@@ -1,0 +1,41 @@
+.overview-grid { display: grid; grid-template-columns: minmax(245px, .75fr) minmax(0, 1.65fr); gap: 16px; }
+
+.status-panel, .job-panel { padding: 21px 22px; min-height: 223px; }
+
+.state-icon { color: var(--green); font-size: 19px; }
+
+.state-value { margin: 26px 0 4px; font-size: 25px; font-weight: 700; letter-spacing: -.8px; }
+
+.status-panel .muted { margin-bottom: 17px; }
+
+.status-divider { height: 1px; background: var(--border); }
+
+.status-foot { display: flex; align-items: center; gap: 8px; margin-top: 13px; font-size: 11px; color: var(--muted); }
+
+.job-state { padding: 5px 9px; border-radius: 99px; font: 10px var(--mono); color: var(--muted); background: #252a25; }
+
+.job-state.active { color: var(--green); background: #283321; }
+
+.job-filename { margin: 22px 0 16px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 15px; font-weight: 600; }
+
+.progress-meta { display: flex; justify-content: space-between; margin-bottom: 8px; font-size: 11px; color: var(--muted); }
+
+.progress-meta strong { color: var(--green); font: 12px var(--mono); }
+
+.progress-track { height: 7px; border-radius: 99px; overflow: hidden; background: #303830; }
+
+.progress-track span { display: block; width: 0; height: 100%; border-radius: inherit; background: var(--green); transition: width .3s ease; }
+
+.job-times { display: flex; gap: 55px; margin-top: 18px; }
+
+.job-times div { display: grid; gap: 6px; }
+
+.job-times strong { font: 13px var(--mono); }
+
+.empty-state { display: flex; flex-direction: column; align-items: center; justify-content: center; min-height: 150px; gap: 7px; text-align: center; }
+
+.empty-state strong { font-size: 13px; }
+
+.empty-state > span:last-child { max-width: 270px; color: var(--muted); font-size: 11px; }
+
+.empty-icon { display: grid; place-items: center; width: 30px; height: 30px; margin-bottom: 3px; border-radius: 9px; color: var(--green); background: #283321; font-size: 18px; }

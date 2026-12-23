@@ -1,0 +1,35 @@
+.notifications-panel { padding: 18px 20px 8px; margin: 0 0 16px; }
+
+.notifications-heading { padding-bottom: 13px; }
+
+.notifications-heading h2 { display: flex; align-items: center; gap: 9px; }
+
+.unread-count { display: inline-grid; min-width: 21px; height: 21px; place-items: center; border-radius: 99px; padding: 0 5px; color: #172011; background: var(--green); font: 11px var(--mono); }
+
+.mark-all-read, .mark-read { border: 1px solid var(--border); border-radius: 7px; padding: 6px 9px; color: var(--green); background: #20271d; cursor: pointer; font-size: 10px; }
+
+.mark-all-read:disabled, .mark-read:disabled { color: var(--muted); cursor: default; }
+
+.notification-list { display: grid; }
+
+.notification-item { display: flex; align-items: center; gap: 14px; border-top: 1px solid var(--border); border-left: 3px solid var(--muted); padding: 12px 10px; }
+
+.notification-item.severity-info { border-left-color: #72c6ff; }
+
+.notification-item.severity-warning { border-left-color: var(--orange); }
+
+.notification-item.severity-error { border-left-color: var(--red); }
+
+.notification-item.severity-critical { border-left-color: #e15fff; }
+
+.notification-item.is-read { opacity: .62; }
+
+.notification-content { min-width: 0; flex: 1; }
+
+.notification-content h3 { margin: 0 0 3px; font-size: 12px; }
+
+.notification-content p { margin: 0 0 4px; color: #c3cbc2; font-size: 11px; }
+
+.notification-meta, .notification-empty { color: var(--muted); font: 10px var(--mono); }
+
+.notification-empty { margin: 0; padding: 15px 10px; text-align: center; }

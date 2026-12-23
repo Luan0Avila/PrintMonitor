@@ -1,0 +1,17 @@
+<section class="charts-grid" aria-label="Gráficos de monitoramento">
+    <article class="panel chart-panel">
+        <div class="panel-heading"><div><p class="eyebrow">ÚLTIMAS LEITURAS</p><h2>Temperatura do bico</h2></div><span class="chart-legend"><i class="legend-nozzle"></i> Atual <i class="legend-target"></i> Alvo</span></div>
+        <div class="chart-unavailable" id="nozzle-chart-unavailable" hidden>Gráficos indisponíveis no momento.</div>
+        <div class="chart-wrap"><canvas id="nozzle-chart" aria-label="Histórico de temperatura do bico" role="img"></canvas></div>
+    </article>
+    <article class="panel chart-panel">
+        <div class="panel-heading"><div><p class="eyebrow">ÚLTIMAS LEITURAS</p><h2>Temperatura da mesa</h2></div><span class="chart-legend"><i class="legend-bed"></i> Atual <i class="legend-target"></i> Alvo</span></div>
+        <div class="chart-unavailable" id="bed-chart-unavailable" hidden>Gráficos indisponíveis no momento.</div>
+        <div class="chart-wrap"><canvas id="bed-chart" aria-label="Histórico de temperatura da mesa" role="img"></canvas></div>
+    </article>
+    <article class="panel chart-panel progress-chart-panel">
+        <div class="panel-heading"><div><p class="eyebrow">TENDÊNCIA</p><h2>Progresso das impressões</h2></div></div>
+        <div class="chart-empty" id="progress-chart-empty">A API armazena o estado mais recente de cada trabalho, sem pontos históricos de progresso.</div>
+        <div class="chart-wrap" id="progress-chart-wrap" hidden><canvas id="progress-chart" aria-label="Evolução do progresso das impressões" role="img"></canvas></div>
+    </article>
+</section>

@@ -1,0 +1,14 @@
+<header class="topbar">
+    <a class="brand" href="{% url 'core:home' %}" aria-label="PrintMonitor, página inicial">
+        <span class="brand-mark" aria-hidden="true">P</span>
+        <span>Print<span class="brand-accent">Monitor</span></span>
+    </a>
+    <div class="printer-identity">
+        <span class="eyebrow">IMPRESSORA MONITORADA</span>
+        <strong>{{ printer_name }}</strong>
+    </div>
+    <div class="connection-pill is-unknown" id="connection-indicator" role="status">
+        <span class="status-dot" aria-hidden="true"></span>
+        <span id="connection-label">Aguardando dados</span>
+    </div>
+</header>

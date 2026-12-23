@@ -1,0 +1,27 @@
+.temperature-section, .charts-grid, .history-panel { margin-top: 27px; }
+
+.section-heading { margin-bottom: 13px; }
+
+.temperature-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+
+.temperature-card { padding: 18px 20px 15px; }
+
+.temperature-title { display: flex; align-items: center; gap: 10px; }
+
+.temperature-title h3 { margin: 0 0 3px; font-size: 13px; }
+
+.temperature-title .muted { margin: 0; font-size: 10px; }
+
+.temperature-icon { width: 34px; height: 34px; display: grid; place-items: center; border-radius: 10px; background: #332920; color: var(--orange); font-size: 21px; }
+
+.bed-card .temperature-icon { color: #72c6ff; background: #1e2c36; }
+
+.temperature-reading { display: flex; align-items: baseline; gap: 5px; margin: 19px 0 12px; }
+
+.temperature-reading strong { font: 500 39px var(--mono); letter-spacing: -2px; }
+
+.temperature-reading > span { color: var(--muted); font-size: 14px; }
+
+.target-row { display: flex; justify-content: space-between; border-top: 1px solid var(--border); padding-top: 11px; color: var(--muted); font-size: 11px; }
+
+.target-row strong { color: var(--text); font: 11px var(--mono); }

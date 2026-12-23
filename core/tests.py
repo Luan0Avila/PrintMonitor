@@ -120,6 +120,10 @@ def test_camera_proxy_streams_chunks_from_fixed_configured_target(client):
 
 
 @pytest.mark.django_db
+@override_settings(
+    OCTOPRINT_URL="http://camera.example:5000",
+    OCTOPRINT_CAMERA_STREAM_URL="http://camera.example:8080/webcam/?action=stream",
+)
 def test_camera_proxy_reports_upstream_unavailable_without_leaking_details(client):
     with patch(
         "core.views.requests.get", side_effect=requests.ConnectionError("private host")

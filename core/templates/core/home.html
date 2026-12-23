@@ -1,16 +1,6 @@
-{% load static %}
-<!DOCTYPE html>
-<html lang="pt-br">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <meta name="theme-color" content="#101310">
-    <title>PrintMonitor | Painel</title>
-    <link rel="stylesheet" href="{% static 'core/dashboard.css' %}">
-    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.5.1/dist/chart.umd.min.js" defer></script>
-    <script src="{% static 'core/dashboard.js' %}" defer></script>
-</head>
-<body
+{% extends "core/base.html" %}
+
+{% block body_attributes %}
     data-status-url="{{ api_urls.status }}"
     data-temperature-url="{{ api_urls.temperature }}"
     data-temperature-history-url="{{ api_urls.temperature_history }}"
@@ -22,146 +12,21 @@
     data-notification-read-all-url="{{ notification_urls.read_all }}"
     data-notification-read-prefix="{{ notification_urls.read_prefix }}"
     data-camera-event-url="{{ notification_urls.camera }}"
->
-    <main class="dashboard">
-        <header class="topbar">
-            <a class="brand" href="{% url 'core:home' %}" aria-label="PrintMonitor, página inicial">
-                <span class="brand-mark" aria-hidden="true">P</span>
-                <span>Print<span class="brand-accent">Monitor</span></span>
-            </a>
-            <div class="printer-identity">
-                <span class="eyebrow">IMPRESSORA MONITORADA</span>
-                <strong>{{ printer_name }}</strong>
-            </div>
-            <div class="connection-pill is-unknown" id="connection-indicator" role="status">
-                <span class="status-dot" aria-hidden="true"></span>
-                <span id="connection-label">Aguardando dados</span>
-            </div>
-        </header>
+{% endblock %}
 
-        <section class="page-heading" aria-labelledby="page-title">
-            <div>
-                <p class="eyebrow">VISÃO GERAL</p>
-                <h1 id="page-title">Painel da impressora</h1>
-                <p class="subheading">Acompanhe o estado e as condições da sua impressão.</p>
-            </div>
-            <p class="refresh-state" id="refresh-state" aria-live="polite">Conectando à API…</p>
-        </section>
-
-        <div class="api-alert" id="api-alert" role="alert" hidden>
-            Não foi possível atualizar os dados. Exibindo as últimas informações recebidas.
-        </div>
-
-        <section class="panel notifications-panel" aria-labelledby="notifications-title">
-            <div class="panel-heading notifications-heading">
-                <div><p class="eyebrow">EVENTOS DA IMPRESSORA</p><h2 id="notifications-title">Notificações <span class="unread-count" id="notification-count" aria-label="Não lidas">0</span></h2></div>
-                <button class="mark-all-read" id="mark-all-read" type="button" disabled>Marcar todas como lidas</button>
-            </div>
-            <div class="notification-list" id="notification-list" aria-live="polite"><p class="notification-empty">Nenhuma notificação registrada.</p></div>
-        </section>
-
-        <section class="overview-grid" aria-label="Estado e impressão atual">
-            <article class="panel status-panel">
-                <div class="panel-heading">
-                    <div><p class="eyebrow">ESTADO DA IMPRESSORA</p><h2>Status</h2></div>
-                    <span class="state-icon" aria-hidden="true">◉</span>
-                </div>
-                <p class="state-value" id="printer-state">—</p>
-                <p class="muted" id="connection-detail">Estado reportado pelo monitoramento</p>
-                <div class="status-divider"></div>
-                <div class="status-foot"><span class="status-dot" id="status-dot-inline"></span><span id="status-foot-label">Sem dados de conexão</span></div>
-            </article>
-
-            <article class="panel job-panel">
-                <div class="panel-heading">
-                    <div><p class="eyebrow">TRABALHO EM ANDAMENTO</p><h2>Impressão atual</h2></div>
-                    <span class="job-state" id="job-state">—</span>
-                </div>
-                <div id="active-job" hidden>
-                    <h3 class="job-filename" id="job-filename">—</h3>
-                    <div class="progress-meta"><span>Progresso</span><strong id="job-progress-label">0%</strong></div>
-                    <div class="progress-track" role="progressbar" aria-label="Progresso da impressão" aria-valuemin="0" aria-valuemax="100" id="job-progress-bar">
-                        <span id="job-progress-fill"></span>
-                    </div>
-                    <div class="job-times">
-                        <div><span class="eyebrow">TEMPO DECORRIDO</span><strong id="job-elapsed">—</strong></div>
-                        <div><span class="eyebrow">TEMPO RESTANTE</span><strong id="job-remaining">—</strong></div>
-                    </div>
-                </div>
-                <div class="empty-state" id="empty-job">
-                    <span class="empty-icon" aria-hidden="true">⌁</span>
-                    <strong>Nenhuma impressão ativa</strong>
-                    <span>Os trabalhos recentes aparecem no histórico abaixo.</span>
-                </div>
-            </article>
-        </section>
-
-        <section class="camera-section" aria-labelledby="camera-title">
-            <article class="panel camera-panel">
-                <div class="panel-heading camera-heading">
-                    <div><p class="eyebrow">ACOMPANHAMENTO VISUAL</p><h2 id="camera-title">Câmera da impressora</h2></div>
-                    <div class="camera-controls">
-                        <span class="camera-state is-unavailable" id="camera-state" role="status"><i aria-hidden="true"></i><span id="camera-state-label">Transmissão indisponível</span></span>
-                        <button class="camera-refresh" id="camera-refresh" type="button" {% if not camera_stream_url %}disabled{% endif %}>Atualizar transmissão</button>
-                    </div>
-                </div>
-                <div class="camera-frame" id="camera-frame" data-stream-url="{{ camera_stream_url }}">
-                    {% if camera_stream_url %}
-                    <img id="camera-image" src="{{ camera_stream_url }}" alt="Transmissão ao vivo da câmera da impressora" referrerpolicy="no-referrer">
-                    <div class="camera-placeholder" id="camera-placeholder" role="status">Conectando à câmera…</div>
-                    {% else %}
-                    <div class="camera-placeholder" id="camera-placeholder" role="status">Transmissão não configurada. Defina OCTOPRINT_CAMERA_STREAM_URL no ambiente do PrintMonitor.</div>
-                    {% endif %}
-                </div>
-                <form class="csrf-token" aria-hidden="true">{% csrf_token %}</form>
-            </article>
-        </section>
-
-        <section class="temperature-section" aria-labelledby="temperature-title">
-            <div class="section-heading"><div><p class="eyebrow">LEITURAS EM TEMPO REAL</p><h2 id="temperature-title">Temperaturas</h2></div></div>
-            <div class="temperature-grid">
-                <article class="panel temperature-card nozzle-card">
-                    <div class="temperature-title"><span class="temperature-icon" aria-hidden="true">⌁</span><div><h3>Bico</h3><span class="muted">Extrusor</span></div></div>
-                    <div class="temperature-reading"><strong id="nozzle-actual">—</strong><span>°C</span></div>
-                    <div class="target-row"><span>Alvo</span><strong><span id="nozzle-target">—</span> °C</strong></div>
-                </article>
-                <article class="panel temperature-card bed-card">
-                    <div class="temperature-title"><span class="temperature-icon" aria-hidden="true">▱</span><div><h3>Mesa</h3><span class="muted">Plataforma</span></div></div>
-                    <div class="temperature-reading"><strong id="bed-actual">—</strong><span>°C</span></div>
-                    <div class="target-row"><span>Alvo</span><strong><span id="bed-target">—</span> °C</strong></div>
-                </article>
-            </div>
-        </section>
-
-        <section class="charts-grid" aria-label="Gráficos de monitoramento">
-            <article class="panel chart-panel">
-                <div class="panel-heading"><div><p class="eyebrow">ÚLTIMAS LEITURAS</p><h2>Temperatura do bico</h2></div><span class="chart-legend"><i class="legend-nozzle"></i> Atual <i class="legend-target"></i> Alvo</span></div>
-                <div class="chart-unavailable" id="nozzle-chart-unavailable" hidden>Gráficos indisponíveis no momento.</div>
-                <div class="chart-wrap"><canvas id="nozzle-chart" aria-label="Histórico de temperatura do bico" role="img"></canvas></div>
-            </article>
-            <article class="panel chart-panel">
-                <div class="panel-heading"><div><p class="eyebrow">ÚLTIMAS LEITURAS</p><h2>Temperatura da mesa</h2></div><span class="chart-legend"><i class="legend-bed"></i> Atual <i class="legend-target"></i> Alvo</span></div>
-                <div class="chart-unavailable" id="bed-chart-unavailable" hidden>Gráficos indisponíveis no momento.</div>
-                <div class="chart-wrap"><canvas id="bed-chart" aria-label="Histórico de temperatura da mesa" role="img"></canvas></div>
-            </article>
-            <article class="panel chart-panel progress-chart-panel">
-                <div class="panel-heading"><div><p class="eyebrow">TENDÊNCIA</p><h2>Progresso das impressões</h2></div></div>
-                <div class="chart-empty" id="progress-chart-empty">A API armazena o estado mais recente de cada trabalho, sem pontos históricos de progresso.</div>
-                <div class="chart-wrap" id="progress-chart-wrap" hidden><canvas id="progress-chart" aria-label="Evolução do progresso das impressões" role="img"></canvas></div>
-            </article>
-        </section>
-
-        <section class="panel history-panel" aria-labelledby="history-title">
-            <div class="panel-heading history-heading"><div><p class="eyebrow">ATIVIDADE</p><h2 id="history-title">Histórico de impressões</h2></div><span class="record-count" id="job-count">— trabalhos</span></div>
-            <div class="table-scroll">
-                <table>
-                    <thead><tr><th>ARQUIVO</th><th>ESTADO</th><th>PROGRESSO</th><th>INÍCIO</th><th>CONCLUSÃO</th></tr></thead>
-                    <tbody id="jobs-table-body"><tr><td colspan="5" class="table-message">Carregando histórico…</td></tr></tbody>
-                </table>
-            </div>
-            <div class="table-footer"><span id="history-page-label">—</span><button class="next-page" id="next-jobs-page" type="button" disabled>Mais trabalhos <span aria-hidden="true">→</span></button></div>
-        </section>
-        <footer class="footer"><span>PrintMonitor</span><span>Atualização automática a cada <span id="poll-label">15</span> segundos</span></footer>
-    </main>
-</body>
-</html>
+{% block content %}
+<main class="dashboard">
+    {% include "core/partials/header.html" %}
+    {% include "core/partials/page_heading.html" %}
+    <div class="api-alert" id="api-alert" role="alert" hidden>
+        Não foi possível atualizar os dados. Exibindo as últimas informações recebidas.
+    </div>
+    {% include "monitoring/partials/notifications.html" %}
+    {% include "printer/partials/status_and_job.html" %}
+    {% include "core/partials/camera.html" %}
+    {% include "monitoring/partials/temperatures.html" %}
+    {% include "monitoring/partials/charts.html" %}
+    {% include "monitoring/partials/history.html" %}
+    {% include "core/partials/footer.html" %}
+</main>
+{% endblock %}

@@ -1,0 +1,33 @@
+<section class="overview-grid" aria-label="Estado e impressão atual">
+    <article class="panel status-panel">
+        <div class="panel-heading">
+            <div><p class="eyebrow">ESTADO DA IMPRESSORA</p><h2>Status</h2></div>
+            <span class="state-icon" aria-hidden="true">◉</span>
+        </div>
+        <p class="state-value" id="printer-state">—</p>
+        <p class="muted" id="connection-detail">Estado reportado pelo monitoramento</p>
+        <div class="status-divider"></div>
+        <div class="status-foot"><span class="status-dot" id="status-dot-inline"></span><span id="status-foot-label">Sem dados de conexão</span></div>
+    </article>
+
+    <article class="panel job-panel">
+        <div class="panel-heading">
+            <div><p class="eyebrow">TRABALHO EM ANDAMENTO</p><h2>Impressão atual</h2></div>
+            <span class="job-state" id="job-state">—</span>
+        </div>
+        <div id="active-job" hidden>
+            <h3 class="job-filename" id="job-filename">—</h3>
+            <div class="progress-meta"><span>Progresso</span><strong id="job-progress-label">0%</strong></div>
+            <div class="progress-track" role="progressbar" aria-label="Progresso da impressão" aria-valuemin="0" aria-valuemax="100" id="job-progress-bar"><span id="job-progress-fill"></span></div>
+            <div class="job-times">
+                <div><span class="eyebrow">TEMPO DECORRIDO</span><strong id="job-elapsed">—</strong></div>
+                <div><span class="eyebrow">TEMPO RESTANTE</span><strong id="job-remaining">—</strong></div>
+            </div>
+        </div>
+        <div class="empty-state" id="empty-job">
+            <span class="empty-icon" aria-hidden="true">⌁</span>
+            <strong>Nenhuma impressão ativa</strong>
+            <span>Os trabalhos recentes aparecem no histórico abaixo.</span>
+        </div>
+    </article>
+</section>
